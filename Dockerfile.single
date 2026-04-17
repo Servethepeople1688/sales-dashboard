@@ -1,0 +1,37 @@
+# 前端构建阶段
+FROM node:18-alpine as frontend
+
+WORKDIR /app
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+# 后端运行阶段
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# 安装后端依赖
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 复制后端代码
+COPY backend/ .
+
+# 复制前端构建产物
+COPY --from=frontend /app/dist ./frontend/dist
+
+# 创建数据目录
+RUN mkdir -p /app/data
+
+# 暴露端口
+EXPOSE 5000
+
+# 环境变量
+ENV FLASK_ENV=production
+
+# 启动命令
+CMD ["python", "app.py"]

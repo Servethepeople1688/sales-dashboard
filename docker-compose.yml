@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.single
+    container_name: sales-compare-app
+    ports:
+      - "5000:5000"
+    volumes:
+      # 持久化数据库
+      - ./data:/app/data
+    environment:
+      - FLASK_ENV=production
+      - FLASK_SECRET_KEY=your-production-secret-key-change-me
+    restart: unless-stopped
